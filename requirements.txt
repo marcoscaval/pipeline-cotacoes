@@ -1,3 +1,5 @@
+# Dependências do ambiente Python do Airflow (instaladas no Dockerfile).
+# O dbt NÃO entra aqui: ele roda em um ambiente separado (veja requirements-dbt.txt).
 requests
 pandas
 pyarrow
