@@ -21,7 +21,7 @@ API pública  →  Extração (Python)  →  Raw (Parquet)  →  dbt: staging  �
 | Airflow | Orquestração: define a ordem das tarefas e roda tudo sozinho |
 | dbt (dbt-duckdb) | Transformação em SQL versionado, testes e documentação |
 | DuckDB | Banco analítico local onde ficam as tabelas finais |
-| Docker | Ambiente reproduzível |
+| Docker | Ambiente reproduzível (imagem com Airflow, dependências e dbt) |
 
 ## Modelo de dados
 
@@ -57,17 +57,21 @@ extrair_dados_api  →  dbt_run  →  dbt_test
 ## Estrutura do repositório
 
 ```
-dags/               DAGs do Airflow
-dbt/                projeto dbt: modelos, testes e documentação
-docs/               diagrama de arquitetura
-src/                scripts de extração
-requirements.txt    dependências Python
-data/               gerada automaticamente (Parquet e warehouse.duckdb); fora do git
+dags/                      DAG do Airflow (orquestração)
+dbt/                       projeto dbt: modelos, testes e documentação
+docs/                      diagrama de arquitetura
+src/                       código de extração (API → Parquet)
+data/                      gerada automaticamente (Parquet e warehouse.duckdb); fora do git
+Dockerfile                 imagem do Airflow com as dependências e o dbt
+docker-compose.yml         sobe o Airflow e o banco de metadados
+requirements.txt           dependências Python da extração
+requirements-dbt.txt       dependências do dbt (ambiente separado dentro da imagem)
+.env.example               modelo do arquivo .env (AIRFLOW_UID)
 ```
 
 ## Como rodar
 
-**Pré-requisitos:** Docker Desktop e Git.
+**Pré-requisitos:** Docker Desktop (com WSL no Windows) e Git.
 
 1. Clone o repositório:
 
@@ -76,18 +80,33 @@ data/               gerada automaticamente (Parquet e warehouse.duckdb); fora do
    cd pipeline-cotacoes
    ```
 
-2. Suba o Airflow:
+2. Crie as pastas que o Airflow usa e o arquivo `.env`:
 
    ```bash
-   docker compose up -d
+   mkdir -p logs config plugins
+   echo "AIRFLOW_UID=$(id -u)" > .env
    ```
 
-3. Abra o Airflow em <http://localhost:8080> e entre com `airflow` / `airflow`.
+3. Prepare o banco de metadados do Airflow (só na primeira vez):
+
+   ```bash
+   docker compose up airflow-init
+   ```
+
+4. Suba o Airflow (a primeira vez demora, porque a imagem é construída):
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+5. Abra o Airflow em <http://localhost:8080> e entre com `airflow` / `airflow`.
    Essas credenciais são o padrão do ambiente local e servem **apenas** para uso local.
 
-4. Ative a DAG `extracao_cotacoes` e dispare uma execução.
+6. Ative a DAG `extracao_cotacoes` e dispare uma execução.
 
-5. Ao final, o resultado fica em `data/warehouse.duckdb`.
+7. Ao final, o resultado fica em `data/warehouse.duckdb`.
+
+Para desligar: `docker compose down`.
 
 ## Autor
 
