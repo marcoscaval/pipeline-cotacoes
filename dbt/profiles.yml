@@ -4,4 +4,4 @@ pipeline_cotacoes:
     dev:
       type: duckdb
       path: /opt/airflow/data/warehouse.duckdb
-threads: 1
+      threads: 1

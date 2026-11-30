@@ -1,0 +1,3 @@
+# Dependências do dbt, instaladas em um ambiente virtual próprio dentro da imagem
+# (/home/airflow/dbt_venv), para não conflitar com as bibliotecas do Airflow.
+dbt-duckdb

@@ -1,15 +1,24 @@
-data/
+# dados gerados (Parquet e DuckDB); a pasta existe no git só pelo .gitkeep
+data/*
+!data/.gitkeep
+*.duckdb
+
+# Python
 __pycache__/
 *.pyc
-.env
 venv/
-dbt/target/
-dbt/logs
-dbt/dbt_packages/
-*.duckdb
-dbt/.user.yml
+.venv/
+
+# segredos e configuração local
+.env
+
+# Airflow (criadas pelo docker compose)
+logs/
+config/
+plugins/
+
+# dbt
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/
-*.duckdb
 dbt/.user.yml

@@ -14,7 +14,7 @@ models:
     columns:
       - name: tempo_sk
         description: "Chave surrogate (AAAAMMDDHHMMSS)"
-        data_tests: 
+        data_tests:
           - unique
           - not_null
 
@@ -24,14 +24,14 @@ models:
       - name: moeda_sk
         data_tests:
           - not_null
-          - relationships: 
+          - relationships:
               arguments:
                 to: ref('dim_moeda')
                 field: moeda_sk
       - name: tempo_sk
         data_tests:
           - not_null
-          - relationships: 
+          - relationships:
               arguments:
                 to: ref('dim_tempo')
                 field: tempo_sk
